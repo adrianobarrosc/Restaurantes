@@ -113,14 +113,19 @@ main{padding:20px max(5vw,16px) 40px;max-width:calc(1240px + 10vw);margin:0 auto
 .inst h2{font-size:18px;margin:0 0 6px}
 .inst p{margin:0 0 6px;font-size:15px;color:var(--mute)}
 .inst .b{margin-top:6px}
+.sok{color:var(--leaf)!important;font-weight:600}.serr{color:var(--coral)!important;font-weight:600}
 </style>
 <section class="tools">
   <div class="inst">
     <h2>Instalar no celular</h2>
     <p><b>iPhone:</b> abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
     <p><b>Android:</b> abra no Chrome, toque no menu ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.</p>
-    <p>Endereços e links de cardápio que você completar ficam salvos neste aparelho. Para levar para outro aparelho, copie os dados e cole lá.</p>
-    <button class="b" id="exp">Copiar meus dados</button> <button class="b" id="imp">Colar dados</button>
+  </div>
+  <div class="inst" id="sync">
+    <h2>Sincronização entre aparelhos</h2>
+    <p id="sst">Não conectado: endereços, cardápios e favoritos ficam só neste aparelho.</p>
+    <div id="son" hidden><button class="b" id="snow">Sincronizar agora</button> <button class="b" id="slink">Copiar link para outro aparelho</button> <button class="b" id="soff">Desconectar</button></div>
+    <div id="soffb"><button class="b" id="scon">Conectar</button></div>
   </div>
   <p class="note">Endereços e links pesquisados em dezembro de 2026 em perfis oficiais, sites e guias locais. Quando não houve confirmação, o mapa e o cardápio buscam pelo nome do lugar — use Editar para completar. Vale confirmar horários antes de ir.</p>
 </section>
@@ -219,7 +224,39 @@ const DATA=[
 ].map(d=>({...d,id:d.c+'-'+d.r+'-'+slug(d.n),u:d.u.map(u=>({...u,q:u.a?d.n+', '+u.a+(/Olinda/.test(u.a)?', PE':', Recife - PE'):d.n+' '+u.t+' Recife'}))}));
 
 let store={};try{store=JSON.parse(localStorage.getItem('guia-recife-v1')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('guia-recife-v1',JSON.stringify(store))}catch(e){}};
+const save=()=>{try{localStorage.setItem('guia-recife-v1',JSON.stringify(store))}catch(e){};schedule()};
+const touch=id=>{store[id].t=Date.now();save()};
+// ---- sincronização (Planilha Google via Apps Script) ----
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('guia-recife-sync')||'{}')}catch(e){}
+try{const m=location.hash.match(/^#sync=(.+)$/);if(m){const[u,k]=decodeURIComponent(escape(atob(decodeURIComponent(m[1])))).split('|');if(/^https:\/\/script\.google\.com\//.test(u)){cfg={url:u,key:k||''};localStorage.setItem('guia-recife-sync',JSON.stringify(cfg))}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+let syncing=false,again=false,timer,lastOk=0;
+function schedule(){if(!cfg.url)return;clearTimeout(timer);timer=setTimeout(sync,800)}
+function status(msg,cls){const el=document.getElementById('sst');if(!el)return;el.textContent=msg;el.className=cls||'';document.getElementById('son').hidden=!cfg.url;document.getElementById('soffb').hidden=!!cfg.url}
+const hhmm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+async function sync(){
+  if(!cfg.url)return status('Não conectado: endereços, cardápios e favoritos ficam só neste aparelho.');
+  if(syncing){again=true;return}syncing=true;status('Sincronizando…');
+  try{
+    for(const id in store)if(!store[id].t)store[id].t=1;
+    const itens=Object.keys(store).map(id=>{const{t,...d}=store[id];return{id,t,d}});
+    const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({k:cfg.key,itens})});
+    const j=await r.json();if(!j.ok)throw new Error(j.erro==='chave'?'chave':'resp');
+    let changed=false;
+    for(const id in j.dados){const R=j.dados[id];if(!store[id]||(store[id].t||0)<R.t){const d=R.d||{};store[id]={a:d.a&&typeof d.a==='object'?d.a:{},m:typeof d.m==='string'?d.m:'',f:!!d.f,t:R.t};changed=true}}
+    try{localStorage.setItem('guia-recife-v1',JSON.stringify(store))}catch(e){}
+    if(changed)render();lastOk=Date.now();status('Sincronizado às '+hhmm(lastOk),'sok');
+  }catch(e){status(e.message==='chave'?'Chave de sincronização incorreta. Desconecte e conecte de novo.':navigator.onLine?'Não foi possível sincronizar agora. Tentaremos de novo.':'Sem internet: as mudanças serão enviadas quando a conexão voltar.','serr')}
+  syncing=false;if(again){again=false;sync()}
+}
+function openSync(){
+  box.innerHTML=`<h2 id="dt">Conectar à planilha</h2><p>Cole o endereço do App da Web (termina em /exec) e a chave que você definiu no script. Nos outros aparelhos, use o link copiado daqui.</p>
+  <label class="fl" for="su">Endereço do App da Web</label><input class="fi" id="su" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url||'')}">
+  <label class="fl" for="sk">Chave</label><input class="fi" id="sk" value="${esc(cfg.key||'')}">
+  <div class="row"><button class="b" id="cx">Cancelar</button><button class="b pri" id="ok">Conectar</button></div>`;
+  dlg.classList.add('on');box.querySelector('#su').focus();box.querySelector('#cx').onclick=close;
+  box.querySelector('#ok').onclick=()=>{const u=box.querySelector('#su').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast('Endereço inválido');return}
+    cfg={url:u,key:box.querySelector('#sk').value.trim()};try{localStorage.setItem('guia-recife-sync',JSON.stringify(cfg))}catch(e){}close();sync()};
+}
 const get=id=>store[id]||(store[id]={a:{},m:'',f:false});
 let st={c:'bar',r:'todas',q:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('guia-recife-ui')||'{}'));st.q=''}catch(e){}
@@ -283,7 +320,7 @@ function openEdit(d){
   dlg.classList.add('on');box.querySelector('input').focus();
   box.querySelector('#cx').onclick=close;
   box.querySelector('#ok').onclick=()=>{d.u.forEach((u,i)=>{const v=box.querySelector('#a'+i).value.trim();if(v&&v!==u.a)s.a[i]=v;else delete s.a[i]});
-    let m=box.querySelector('#mu').value.trim();if(m&&!/^https?:\/\//i.test(m))m='https://'+m;s.m=m===d.m?'':m;save();close();render();toast('Salvo neste aparelho')};
+    let m=box.querySelector('#mu').value.trim();if(m&&!/^https?:\/\//i.test(m))m='https://'+m;s.m=m===d.m?'':m;touch(d.id);close();render();toast(cfg.url?'Salvo e sincronizando':'Salvo neste aparelho')};
 }
 function openText(title,txt,editable){
   box.innerHTML=`<h2 id="dt">${esc(title)}</h2><p>${editable?'Cole aqui os dados copiados de outro aparelho.':'Selecione e copie.'}</p><textarea class="fi" id="tx" ${editable?'':'readonly'}>${esc(txt)}</textarea>
@@ -298,14 +335,17 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.c){st.c=t.dataset.c;st.r='todas';render();scrollTo({top:0})}
   else if(t.dataset.r){st.r=t.dataset.r;render()}
-  else if(t.dataset.fav){const s=get(t.dataset.fav);s.f=!s.f;save();render()}
+  else if(t.dataset.fav){const s=get(t.dataset.fav);s.f=!s.f;touch(t.dataset.fav);render()}
   else if(t.dataset.ed){openEdit(DATA.find(d=>d.id===t.dataset.ed))}
   else if(t.dataset.cp){const d=DATA.find(x=>x.id===t.dataset.cp),i=+t.dataset.i;const a=store[d.id]?.a?.[i]||d.u[i].a;copy(a?d.n+' — '+a:d.n+' — '+d.u[i].t,'Endereço copiado')}
-  else if(t.id==='exp'){copy(JSON.stringify(store),'Dados copiados')}
-  else if(t.id==='imp'){openText('Colar dados','',true)}
+  else if(t.id==='scon'){openSync()}
+  else if(t.id==='snow'){sync()}
+  else if(t.id==='soff'){cfg={};try{localStorage.removeItem('guia-recife-sync')}catch(e){}sync()}
+  else if(t.id==='slink'){copy(location.origin+location.pathname+'#sync='+encodeURIComponent(btoa(unescape(encodeURIComponent(cfg.url+'|'+cfg.key)))),'Link copiado: abra no outro aparelho')}
 });
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
-render();
+render();sync();
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastOk>30000)sync()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 }
 </script>
