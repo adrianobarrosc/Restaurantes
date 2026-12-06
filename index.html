@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onde comer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Onde comer no Recife</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amigo que indica, leve e direto, com sotaque de app bem feito.
+   IDEA: a sombrinha de frevo como bússola — cada gomo uma região da cidade.
+   PICTURE: a própria lista de lugares, com cabeçalho do mar azul e sombrinha.
+   COLOUR and TYPE: azul-mar #0b3d6b dominante, amarelo-sol #ffc93c, coral #ff5a4e; Figtree.
+   LAYOUT: cabeçalho fixo com abas e regiões; grade de cartões que vira coluna no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0a1622);--card:light-dark(#fff,#10202f);--ink:light-dark(#0d1b2a,#eaf1f8);--mute:light-dark(#5a6b7d,#9db0c3);--line:light-dark(#e3e8ee,#1d3245);--sea:#0b3d6b;--sun:#ffc93c;--coral:#ff5a4e;--leaf:#1fa37a;--soft:light-dark(#eef3f8,#16293b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sea);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,16px) 0;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--coral) 0 25%,var(--sun) 25% 50%,var(--leaf) 50% 75%,#4ab3ff 75%)}
+.hd{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto}
+.logo{width:52px;height:52px;flex:none;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:900;letter-spacing:-.02em;text-wrap:balance}
+.sub{margin:2px 0 0;color:#bcd3ea;font-size:15px}
+.tabs{display:flex;gap:6px;max-width:1240px;margin:18px auto 0}
+.tab{flex:1;border:0;background:rgba(255,255,255,.1);color:#dbe8f5;padding:12px 10px;border-radius:14px 14px 0 0;font-weight:700;font-size:15px;min-height:48px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <div class="hd">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32)"><path d="M0 0L0-28A28 28 0 0 1 24.2-14Z" fill="#ff5a4e"/><path d="M0 0L24.2-14A28 28 0 0 1 24.2 14Z" fill="#ffc93c"/><path d="M0 0L24.2 14A28 28 0 0 1 0 28Z" fill="#1fa37a"/><path d="M0 0L0 28A28 28 0 0 1-24.2 14Z" fill="#4ab3ff"/><path d="M0 0L-24.2 14A28 28 0 0 1-24.2-14Z" fill="#ff5a4e"/><path d="M0 0L-24.2-14A28 28 0 0 1 0-28Z" fill="#ffc93c"/><circle r="5" fill="#fff"/></g></svg>
+    <div><h1>Onde comer no Recife</h1><p class="sub">Indicações por região da cidade</p></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-bar" data-c="bar" aria-selected="true">Bares e restaurantes</button>
+    <button class="tab" role="tab" id="t-cafe" data-c="cafe" aria-selected="false">Cafés e doces</button>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.regs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 320px}
+.reg{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+.reg .n{font-size:13px;color:var(--mute);font-weight:600}
+.reg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reg[aria-pressed=true] .n{color:inherit;opacity:.7}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.find{flex:1 1 220px;position:relative}
+.find input{width:100%;font-size:16px;padding:11px 14px 11px 40px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);min-height:46px}
+.find svg{position:absolute;left:13px;top:50%;translate:0 -50%;width:18px;color:var(--mute)}
+</style>
+<nav class="bar" aria-label="Filtros">
+  <div class="bar-in">
+    <div class="regs" id="regs"></div>
+    <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar lugar ou bairro" aria-label="Buscar"></label>
+  </div>
+</nav>
+
+<style>
+main{padding:20px max(5vw,16px) 40px;max-width:calc(1240px + 10vw);margin:0 auto}
+.sec{margin:0 auto 34px;max-width:1240px}
+.sec h2{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 14px;font-weight:800}
+.sec h2 small{font-size:14px;color:var(--mute);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(10,30,50,.04),0 6px 18px -10px rgba(10,30,50,.18)}
+.ch{display:flex;align-items:flex-start;gap:12px}
+.av{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff}
+.ch h3{margin:0;font-size:18px;line-height:1.2;font-weight:800}
+.ch p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.star{margin-left:auto;border:0;background:none;width:44px;height:44px;margin-top:-6px;margin-right:-8px;display:grid;place-items:center;color:var(--mute);border-radius:12px}
+.star[aria-pressed=true]{color:var(--sun)}
+.star svg{width:22px}
+.unit{background:var(--soft);border-radius:14px;padding:10px 12px}
+.ul{display:flex;gap:8px;align-items:flex-start}
+.ul svg{width:16px;flex:none;margin-top:3px;color:var(--coral)}
+.ut{font-weight:700;font-size:15px}
+.ua{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.ua.miss{font-style:italic}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.b{border:0;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.b svg{width:16px;flex:none}
+.b.gm{color:#1a73e8}.b.wz{color:#0c8fc7}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.menu{flex:1;justify-content:center;background:var(--coral);color:#fff;border:0;min-height:46px;font-size:15px}
+.ed{background:transparent}
+.warn{margin:0;font-size:14px;background:#fff1ef;color:#9b2c20;border-radius:12px;padding:8px 12px}
+.empty{text-align:center;color:var(--mute);padding:50px 10px}
+.note{font-size:13px;color:var(--mute);max-width:1240px;margin:0 auto}
+</style>
+<main id="list" aria-live="polite"></main>
+
+<style>
+.tools{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.inst{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.inst h2{font-size:18px;margin:0 0 6px}
+.inst p{margin:0 0 6px;font-size:15px;color:var(--mute)}
+.inst .b{margin-top:6px}
+</style>
+<section class="tools">
+  <div class="inst">
+    <h2>Instalar no celular</h2>
+    <p><b>iPhone:</b> abra no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</p>
+    <p><b>Android:</b> abra no Chrome, toque no menu ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.</p>
+    <p>Endereços e links de cardápio que você completar ficam salvos neste aparelho. Para levar para outro aparelho, copie os dados e cole lá.</p>
+    <button class="b" id="exp">Copiar meus dados</button> <button class="b" id="imp">Colar dados</button>
+  </div>
+  <p class="note">Endereços e links pesquisados em dezembro de 2026 em perfis oficiais, sites e guias locais. Quando não houve confirmação, o mapa e o cardápio buscam pelo nome do lugar — use Editar para completar. Vale confirmar horários antes de ir.</p>
+</section>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(5,15,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:16px}
+.dlg.on{display:flex}
+.box{background:var(--card);border-radius:22px;width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:600px){.dlg{align-items:center}}
+.box h2{margin:0 0 4px;font-size:21px}
+.box p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.fl{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.fi{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);min-height:46px}
+textarea.fi{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.pri{background:var(--sea);color:#fff;border:0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 20px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;translate:-50% 0}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="box" id="box"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const REG={norte:{t:'Zona Norte',c:'#ff5a4e'},sul:{t:'Zona Sul',c:'#1fa37a'},centro:{t:'Centro',c:'#4a8fe0'}};
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const RM='Shopping RioMar – Av. República do Líbano, 251 – Pina',SR='Shopping Recife – R. Padre Carapuceiro, 777 – Boa Viagem',PZ='Plaza Shopping – R. Dr. João Santos Filho, 255 – Parnamirim',TC='Shopping Tacaruna – Av. Gov. Agamenon Magalhães, 153 – Santo Amaro';
+const BODE='https://bodedono.com.br/menu/',BEER='https://www.beerdock.com.br/cardapios';
+const U=(t,a)=>({t,a:a||''});
+// n nome · c categoria · r região · u unidades · ig Instagram · m cardápio · x aviso
+const DATA=[
+{n:'Baker',c:'bar',r:'norte',ig:'bakeroficial_',u:[U('Parnamirim (Casa Forte)','R. Prof. Andrade Bezerra, 16 – Parnamirim (em frente ao Clube Alemão)')]},
+{n:'Bode do Nô',c:'bar',r:'norte',ig:'bodedono',m:BODE,u:[U('Shopping Tacaruna',TC)]},
+{n:'Tio Armênio',c:'bar',r:'norte',ig:'tioarmenio',u:[U('Plaza Shopping',PZ)]},
+{n:'Entre Amigos – O Bode',c:'bar',r:'norte',ig:'entreamigosobode',u:[U('Espinheiro','R. da Hora, 695 – Espinheiro')]},
+{n:'Tapa de Cuadril',c:'bar',r:'norte',ig:'tapadecuadril',u:[U('Plaza Shopping',PZ),U('Shopping Tacaruna (Tapa Express, piso L1)',TC)]},
+{n:'BeerDock',c:'bar',r:'norte',ig:'beerdock_recife',m:BEER,u:[U('Casa Forte','Av. Dezessete de Agosto, 1745 – Casa Forte')]},
+{n:'Seu Tito',c:'bar',r:'norte',ig:'seu.tito',u:[U('Santana','R. Igarassu, 104 – Santana')]},
+{n:'Mercearia',c:'bar',r:'norte',ig:'merceariabarerestaurante',u:[U('Casa Forte','Praça de Casa Forte, 611 – Casa Forte')]},
+{n:'Quintal',c:'bar',r:'norte',u:[U('Encruzilhada')]},
+{n:'Cá-Já',c:'bar',r:'norte',ig:'vempracaja',u:[U('Aflitos','R. Carneiro Vilela, 648 – Aflitos')]},
+{n:'Garden',c:'bar',r:'norte',ig:'gardencozinha',u:[U('Aflitos','Av. Conselheiro Rosa e Silva, 1405 – Aflitos')]},
+
+{n:'Buteco Meu Rei',c:'bar',r:'sul',ig:'butecomeurei',m:'https://butecomeurei.com.br/',u:[U('Boa Viagem','R. Dr. Gaspar Regueira Costa, 43 – Boa Viagem')]},
+{n:'Tio Armênio',c:'bar',r:'sul',ig:'tioarmenio',u:[U('Shopping Recife (1º piso)',SR),U('Shopping RioMar',RM)]},
+{n:'Entre Amigos – O Bode',c:'bar',r:'sul',ig:'entreamigosobode',u:[U('Boa Viagem','R. Marquês de Valença, 50 – Boa Viagem'),U('Shopping RioMar',RM)]},
+{n:'Tapa de Cuadril',c:'bar',r:'sul',ig:'tapadecuadril',u:[U('Shopping RioMar',RM)]},
+{n:'Escritório',c:'bar',r:'sul',ig:'escritorio.zonasul',u:[U('Boa Viagem','R. Des. João Paes, 907 – Boa Viagem')]},
+{n:'Bode do Nô',c:'bar',r:'sul',ig:'bodedono',m:BODE,u:[U('Boa Viagem','R. Dr. João Guilherme Pontes Sobrinho, 245 – Boa Viagem')]},
+{n:'Madero',c:'bar',r:'sul',u:[U('Shopping Recife',SR),U('Shopping RioMar',RM)]},
+{n:'Cia do Chopp',c:'bar',r:'sul',ig:'ciadochopp',u:[U('Boa Viagem','Av. Conselheiro Aguiar, 2775 – Boa Viagem'),U('Shopping Recife (Boteco Cia do Chopp, Terraço Gourmet)',SR)]},
+{n:'Caldinho do Nenen',c:'bar',r:'sul',u:[U('Pina','R. Nogueira de Souza, 363 – Pina')]},
+{n:'Tatu Bola',c:'bar',r:'sul',ig:'tatubola.recifepe',u:[U('Pina','Av. Herculano Bandeira, 21 – Pina')]},
+{n:'Bar do Cuscuz',c:'bar',r:'sul',ig:'bardocuscuzrecife',u:[U('Boa Viagem','Av. Fernando Simões Barbosa, 170 – Boa Viagem')]},
+{n:"Nancy's",c:'bar',r:'sul',ig:'nancys.recife',u:[U('Boa Viagem','R. Almirante Tamandaré, 259 – Boa Viagem')]},
+{n:'Boteco do Seu Zé',c:'bar',r:'sul',u:[U('Jardim São Paulo')]},
+{n:'Seu Tito Praia',c:'bar',r:'sul',ig:'seutito.praia',u:[U('Boa Viagem (2º Jardim)','R. Artur Muniz, 82 – Boa Viagem')]},
+{n:'BeerDock',c:'bar',r:'sul',ig:'beerdock_recife',m:BEER,u:[U('Boa Viagem','R. Prof. Eduardo Wanderley Filho, 242 – Boa Viagem')]},
+{n:'Alphaiate',c:'bar',r:'sul',u:[U('Boa Viagem','R. Artur Muniz, 82 – Boa Viagem')]},
+{n:'Vasto',c:'bar',r:'sul',ig:'vastorecife',u:[U('Shopping Recife',SR)]},
+{n:"Mano's Bar",c:'bar',r:'sul',u:[U('Zona Sul')]},
+
+{n:'Rock & Ribs',c:'bar',r:'centro',u:[U('Recife Antigo')]},
+{n:'Armazém Rio Branco',c:'bar',r:'centro',u:[U('Recife Antigo')]},
+{n:'Seu Boteco',c:'bar',r:'centro',u:[U('Recife Antigo','Av. Alfredo Lisboa, s/n – Recife Antigo')]},
+
+{n:'Dois Tons Gelato',c:'cafe',r:'norte',ig:'doistonsgelato',u:[U('Casa Forte','Praça de Casa Forte, 482 – Casa Forte'),U('Espinheiro'),U('Patteo Olinda Shopping (piso L3)','Patteo Olinda Shopping – Olinda')]},
+{n:'Café Tão',c:'cafe',r:'norte',u:[U('Casa Amarela')]},
+{n:'Meio do Mundo',c:'cafe',r:'norte',ig:'meiodomundocafebistro',u:[U('Jaqueira','R. do Futuro, 858 – Jaqueira')]},
+{n:'Empório dos Doces',c:'cafe',r:'norte',ig:'emporiodocespe',u:[U('Tamarineira')]},
+{n:'SoLo Brewing',c:'cafe',r:'norte',ig:'solo_brewing',u:[U('Poço da Panela')]},
+{n:'Café com Dengo',c:'cafe',r:'norte',ig:'cafecomdengo',u:[U('Rosarinho','R. Des. Martins Pereira, 45 – Rosarinho')]},
+{n:'Terraço Capibaribe',c:'cafe',r:'norte',u:[U('Poço da Panela')]},
+{n:'Casa Mendez',c:'cafe',r:'norte',ig:'casamendezcafe',u:[U('Jaqueira','R. Simão Mendes, 143 – Jaqueira')]},
+{n:'Café Jaqueira',c:'cafe',r:'norte',ig:'cafe.jaqueira',u:[U('Jaqueira')]},
+{n:'Lupa Confeitaria',c:'cafe',r:'norte',ig:'lupaconfeitaria',u:[U('Torre')]},
+{n:'Brûlée Pâtisserie',c:'cafe',r:'norte',ig:'brulee.recife',u:[U('Graças','Av. Rui Barbosa, 1105 – Graças')]},
+
+{n:'Coffeetown',c:'cafe',r:'sul',ig:'coffeetownrecife',u:[U('Shopping Recife',SR),U('Shopping RioMar',RM)]},
+{n:'Ganache',c:'cafe',r:'sul',u:[U('Shopping RioMar',RM)]},
+{n:'Infinito Café',c:'cafe',r:'sul',u:[U('Zona Sul')]},
+{n:'Dois Tons Gelato',c:'cafe',r:'sul',ig:'doistonsgelato',u:[U('Shopping RioMar (térreo)',RM)]},
+{n:'SoLo Brewing',c:'cafe',r:'sul',ig:'solo_brewing',u:[U('Boa Viagem','Av. Conselheiro Aguiar, 3553 – Boa Viagem')]},
+{n:'Vicalli',c:'cafe',r:'sul',ig:'vicallibr',u:[U('Boa Viagem','R. Maria Carolina, 574 – Boa Viagem')]},
+{n:'A Casa Salu',c:'cafe',r:'sul',ig:'acasasalu',u:[U('Boa Viagem','R. José da Silva Lucena, 84 – Boa Viagem')]},
+{n:'Borsoi Café',c:'cafe',r:'sul',u:[U('Shopping RioMar',RM)]},
+{n:'Annie Cake Shop',c:'cafe',r:'sul',u:[U('Piedade')]},
+{n:'Degutti',c:'cafe',r:'sul',ig:'degutti_recife',u:[U('Boa Viagem','R. Prof. Mário de Castro, 361 – Boa Viagem')]},
+{n:'Café Florance',c:'cafe',r:'sul',u:[U('Zona Sul')]},
+{n:'Café 50 Sabores',c:'cafe',r:'sul',ig:'50sabores',u:[U('Shopping Recife',SR)]},
+{n:'Brûlée Pâtisserie',c:'cafe',r:'sul',ig:'brulee.recife',u:[U('Shopping Recife (Parque Gourmet)',SR)]},
+
+{n:'Café Jaqueira',c:'cafe',r:'centro',ig:'cafe.jaqueira',u:[U('Recife Antigo')]},
+{n:'Palatsi',c:'cafe',r:'centro',u:[U('Ilha do Leite','Empresarial Isaac Newton (térreo) – Av. Gov. Agamenon Magalhães, 4779 – Ilha do Leite'),U('Aurora')]},
+{n:'Café Marie',c:'cafe',r:'centro',u:[U('Ilha do Leite')]}
+].map(d=>({...d,id:d.c+'-'+d.r+'-'+slug(d.n),u:d.u.map(u=>({...u,q:u.a?d.n+', '+u.a+(/Olinda/.test(u.a)?', PE':', Recife - PE'):d.n+' '+u.t+' Recife'}))}));
+
+let store={};try{store=JSON.parse(localStorage.getItem('guia-recife-v1')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('guia-recife-v1',JSON.stringify(store))}catch(e){}};
+const get=id=>store[id]||(store[id]={a:{},m:'',f:false});
+let st={c:'bar',r:'todas',q:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('guia-recife-ui')||'{}'));st.q=''}catch(e){}
+
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const ic={pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
+gm:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 3.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6Z"/></svg>',
+wz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15c-1.5-.5-2-2-1-3 1-3 4-7 9-7s9 3.5 9 8-4 6-8 6H9c-2 0-3-1.5-5-4Z"/><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="16" cy="19.5" r="1.6" fill="currentColor"/><circle cx="10" cy="11" r=".6" fill="currentColor"/><circle cx="15" cy="11" r=".6" fill="currentColor"/></svg>',
+cp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>',
+star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z"/></svg>'};
+
+const gmURL=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const wzURL=q=>'https://waze.com/ul?q='+encodeURIComponent(q)+'&navigate=yes';
+const get0=d=>store[d.id]||{};
+const menuURL=d=>get0(d).m||d.m||(d.ig?'https://www.instagram.com/'+d.ig+'/':'https://www.google.com/search?q='+encodeURIComponent('cardápio '+d.n+' Recife'));
+const menuLabel=d=>get0(d).m||d.m?'Ver cardápio':d.ig?'Cardápio no Instagram':'Buscar cardápio';
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+function card(d){
+  const s=store[d.id]||{a:{},m:'',f:false};const col=REG[d.r].c;
+  const units=d.u.map((u,i)=>{const a=(s.a||{})[i]||u.a;const q=(s.a||{})[i]?d.n+', '+a:u.q;return `<div class="unit"><div class="ul">${ic.pin}<div><div class="ut">${esc(u.t)}</div><div class="ua${a?'':' miss'}">${a?esc(a):'Endereço não confirmado – o mapa busca pelo nome'}</div></div></div>
+  <div class="acts"><a class="b gm" href="${esc(gmURL(q))}" target="_blank" rel="noopener">${ic.gm}Google Maps</a><a class="b wz" href="${esc(wzURL(q))}" target="_blank" rel="noopener">${ic.wz}Waze</a><button class="b" data-cp="${esc(d.id)}" data-i="${i}" aria-label="Copiar endereço">${ic.cp}Copiar</button></div></div>`}).join('');
+  return `<article class="card"><div class="ch"><div class="av" style="background:${col}">${esc(d.n.replace(/^(Café|Bar do|Boteco do|A Casa)\s+/i,'').charAt(0))}</div><div><h3>${esc(d.n)}</h3><p>${REG[d.r].t} · ${d.u.length>1?d.u.length+' unidades':'1 unidade'}</p></div>
+  <button class="star" data-fav="${esc(d.id)}" aria-pressed="${!!s.f}" aria-label="Favoritar ${esc(d.n)}">${ic.star}</button></div>${units}
+  ${d.x?`<p class="warn">${esc(d.x)}</p>`:''}<div class="foot"><a class="b menu" href="${esc(menuURL(d))}" target="_blank" rel="noopener">${ic.menu}${menuLabel(d)}</a>${d.ig&&(get0(d).m||d.m)?`<a class="b" href="https://www.instagram.com/${esc(d.ig)}/" target="_blank" rel="noopener">Instagram</a>`:''}<button class="b ed" data-ed="${esc(d.id)}">${ic.ed}Editar</button></div></article>`;
+}
+
+function render(){
+  for(const t of document.querySelectorAll('.tab'))t.setAttribute('aria-selected',t.dataset.c===st.c);
+  const inCat=DATA.filter(d=>d.c===st.c);
+  const fav=inCat.filter(d=>store[d.id]?.f).length;
+  const chips=[['todas','Todas',null,inCat.length]].concat(Object.keys(REG).map(k=>[k,REG[k].t,REG[k].c,inCat.filter(d=>d.r===k).length]));
+  if(fav)chips.push(['fav','Favoritos','#ffc93c',fav]);
+  if(st.r==='fav'&&!fav)st.r='todas';
+  document.getElementById('regs').innerHTML=chips.map(([k,t,c,n])=>`<button class="reg" data-r="${k}" aria-pressed="${st.r===k}">${c?`<span class="dot" style="background:${c}"></span>`:''}${t} <span class="n">${n}</span></button>`).join('');
+  const q=norm(st.q.trim());
+  const ok=d=>(st.r==='todas'||st.r===d.r||(st.r==='fav'&&store[d.id]?.f))&&(!q||norm(d.n+' '+d.u.map(u=>u.t+' '+(store[d.id]?.a?.[d.u.indexOf(u)]||'')).join(' ')).includes(q));
+  const html=Object.keys(REG).map(r=>{const items=inCat.filter(d=>d.r===r&&ok(d));if(!items.length)return'';
+    return `<section class="sec"><h2><span class="dot" style="background:${REG[r].c};width:14px;height:14px"></span>${REG[r].t} <small>${items.length} ${items.length>1?'lugares':'lugar'}</small></h2><div class="grid">${items.map(card).join('')}</div></section>`}).join('');
+  document.getElementById('list').innerHTML=html||`<div class="empty">Nenhum lugar encontrado para “${esc(st.q)}”.</div>`;
+  try{localStorage.setItem('guia-recife-ui',JSON.stringify({c:st.c,r:st.r}))}catch(e){}
+}
+
+const toastEl=document.getElementById('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2200)};
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){openText('Copie o texto abaixo',txt,false)}}
+
+const dlg=document.getElementById('dlg'),box=document.getElementById('box');
+const close=()=>dlg.classList.remove('on');
+dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function openEdit(d){
+  const s=get(d.id);
+  box.innerHTML=`<h2 id="dt">${esc(d.n)}</h2><p>Complete o endereço de cada unidade e o link do cardápio (site, Instagram ou PDF).</p>
+  ${d.u.map((u,i)=>`<label class="fl" for="a${i}">Endereço — ${esc(u.t)}</label><input class="fi" id="a${i}" value="${esc(s.a[i]||u.a||'')}" placeholder="Rua, número, bairro">`).join('')}
+  <label class="fl" for="mu">Link do cardápio</label><input class="fi" id="mu" type="url" value="${esc(s.m||d.m||'')}" placeholder="https://">
+  <div class="row"><button class="b" id="cx">Cancelar</button><button class="b pri" id="ok">Salvar</button></div>`;
+  dlg.classList.add('on');box.querySelector('input').focus();
+  box.querySelector('#cx').onclick=close;
+  box.querySelector('#ok').onclick=()=>{d.u.forEach((u,i)=>{const v=box.querySelector('#a'+i).value.trim();if(v&&v!==u.a)s.a[i]=v;else delete s.a[i]});
+    let m=box.querySelector('#mu').value.trim();if(m&&!/^https?:\/\//i.test(m))m='https://'+m;s.m=m===d.m?'':m;save();close();render();toast('Salvo neste aparelho')};
+}
+function openText(title,txt,editable){
+  box.innerHTML=`<h2 id="dt">${esc(title)}</h2><p>${editable?'Cole aqui os dados copiados de outro aparelho.':'Selecione e copie.'}</p><textarea class="fi" id="tx" ${editable?'':'readonly'}>${esc(txt)}</textarea>
+  <div class="row"><button class="b" id="cx">Fechar</button>${editable?'<button class="b pri" id="ok">Importar</button>':''}</div>`;
+  dlg.classList.add('on');const tx=box.querySelector('#tx');tx.focus();if(!editable)tx.select();
+  box.querySelector('#cx').onclick=close;
+  if(editable)box.querySelector('#ok').onclick=()=>{try{const o=JSON.parse(tx.value);if(typeof o!=='object'||!o)throw 0;
+    for(const k in o){if(DATA.some(d=>d.id===k)){const v=o[k];store[k]={a:typeof v.a==='object'&&v.a?v.a:{},m:typeof v.m==='string'?v.m:'',f:!!v.f}}}save();close();render();toast('Dados importados')}catch(e){toast('Texto inválido')}};
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.c){st.c=t.dataset.c;st.r='todas';render();scrollTo({top:0})}
+  else if(t.dataset.r){st.r=t.dataset.r;render()}
+  else if(t.dataset.fav){const s=get(t.dataset.fav);s.f=!s.f;save();render()}
+  else if(t.dataset.ed){openEdit(DATA.find(d=>d.id===t.dataset.ed))}
+  else if(t.dataset.cp){const d=DATA.find(x=>x.id===t.dataset.cp),i=+t.dataset.i;const a=store[d.id]?.a?.[i]||d.u[i].a;copy(a?d.n+' — '+a:d.n+' — '+d.u[i].t,'Endereço copiado')}
+  else if(t.id==='exp'){copy(JSON.stringify(store),'Dados copiados')}
+  else if(t.id==='imp'){openText('Colar dados','',true)}
+});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render()});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
+</body>
+</html>
